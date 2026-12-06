@@ -116,6 +116,24 @@ function leadNews(update: LiveUpdate, state: LiveState): string {
   }
   if (!side) return story(update, state);
   const [us, them] = [state[side], state[other(side)]];
+  // A lead holds until the other side is a few squares ahead, so the board
+  // can already show the leader level or behind. Do not call it a lead then.
+  const gap = state.score.red - state.score.blue;
+  if (side === "red" ? gap <= 0 : gap >= 0) {
+    const margin = Math.abs(gap);
+    return pick(
+      margin === 0
+        ? [
+            `Neck and neck: ${us} grabbed the lead, but it is dead level with ${them} now.`,
+            `Nothing in it: ${us} edged in front, and ${them} has pulled level.`,
+          ]
+        : [
+            `Neck and neck: ${us} grabbed the lead, but ${them} is back up by ${margin}.`,
+            `Nothing in it: ${us} edged in front, and now ${them} is ${plural(margin, "square")} ahead.`,
+          ],
+      n,
+    );
+  }
   const extra =
     changes.length > 1
       ? ` The lead changed ${changes.length} times in this stretch.`

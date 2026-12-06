@@ -122,6 +122,30 @@ describe("describeUpdate", () => {
     expect(twist).not.toMatch(/Bo (is )?now (leads|in front)/);
   });
 
+  it("does not call a side the leader when the board shows it level or behind", () => {
+    // Bo goes 4 up at turn 15 (a lead change), then Ada edges 1 ahead by
+    // turn 25: not enough to take the lead back, so Bo still "leads".
+    const game = fakeGame(
+      Array.from(
+        { length: 40 },
+        (_, i) =>
+          (i < 15 ? [10, 10] : i < 20 ? [10, 14] : [16, 15]) as [
+            number,
+            number,
+          ],
+      ),
+    );
+    const update = { ...summarizeSince(game, 0, 25, 3), flipped: 0 };
+    const state = stateAt(game, 25);
+    expect(update.leadChanges.at(-1)?.side).toBe("blue");
+    expect(state.score.red).toBeGreaterThan(state.score.blue);
+    const text = describeUpdate(update, state);
+    expect(text).toMatch(/Ada is back up by 1|now Ada is 1 square ahead/);
+    expect(text).not.toMatch(
+      /Out in front now is Bo|Bo now ahead|Bo goes in front/,
+    );
+  });
+
   it("tells a story from the running stats when nothing new happened", () => {
     const game = storyGame();
     const texts = [8, 9, 10, 11, 12, 13].map((line) =>
