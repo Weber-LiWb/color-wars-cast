@@ -5,14 +5,14 @@
 Where the numbers come from: Langfuse project `My Project` (Langfuse Cloud, US region). It also holds my Module 5 traces, so I filtered by trace name `broadcast` and by session id. Session (broadcast) ids: Run A `b0a0f188-707a-4a6d-b4e8-2459d65be7a6` (trace `549807bd4b3c7e793268e40c88bbc8b9`), Run B `5a860167-1445-41a6-9e57-5a7f29baf61a` (trace `833ae4de9cdd2cfd46749383c333734e`), Run C `2169f359-b22c-4a30-b962-ad22416dff55` (trace `815608a8e9a1b55ab2c420b0e2761d90`, Fenrir again, on the deployed site).
 Game: `r01-s73` (red `Bot 5` vs blue `Bot 8`, 1,167 turns, Bot 5 wins 648 to 228). Voice: `Fenrir` (Run A). Persona: `Blaze`. Model: `gemini-3.8-live`.
 
-| Number                                   | Value   | Where I found it                                                              |
-| ---------------------------------------- | ------- | ----------------------------------------------------------------------------- |
-| Lines in the broadcast                   | 19      | Langfuse: generations in the trace                                            |
-| Cost per line (average)                  | $0.0096 | Langfuse: trace cost / lines = $0.1827 / 19                                   |
-| Cost per game (one 2-minute broadcast)   | $0.1827 | Langfuse: the trace's total cost (the UI rounds it to $0.183)                 |
-| Latency (update to first audio, average) | 671 ms  | Langfuse: the generations' latency (start to completion start), 534 to 889 ms |
-| Audio seconds per game                   | 142.9 s | Langfuse metadata `audioSeconds`, summed over the 19 lines                    |
-| Cost per viewer-hour                     | $4.51   | Cost per game x (60 / game minutes) = $0.1827 x (60 / 2.43)                   |
+| Number                                           | Value   | Where I found it                                                              |
+| ------------------------------------------------ | ------- | ----------------------------------------------------------------------------- |
+| Lines in the broadcast                           | 19      | Langfuse: generations in the trace                                            |
+| Cost per line (average)                          | $0.0096 | Langfuse: trace cost / lines = $0.1827 / 19                                   |
+| Cost per game (one broadcast, about 2.4 minutes) | $0.1827 | Langfuse: the trace's total cost (the UI rounds it to $0.183)                 |
+| Latency (update to first audio, average)         | 671 ms  | Langfuse: the generations' latency (start to completion start), 534 to 889 ms |
+| Audio seconds per game                           | 142.9 s | Langfuse metadata `audioSeconds`, summed over the 19 lines                    |
+| Cost per viewer-hour                             | $4.51   | Cost per game x (60 / game minutes) = $0.1827 x (60 / 2.43)                   |
 
 Game minutes: 2.43, from the first update sent to the end of the last line, in Langfuse. So one viewer-hour is about 24.7 games.
 
@@ -41,7 +41,7 @@ I compared: two voices, Fenrir (Run A) and Puck (Run B), on the same game (`r01-
 Judged from the transcripts and timings in Langfuse. Nobody listened to the runs, so this says nothing about how the two voices sound.
 
 Which is cheaper? Which is better? Is the better one worth its cost?
-Fenrir was cheaper in both of its runs ($0.183 and $0.190 a game, against $0.207 for Puck, 8% to 12% less). The gap is not the voice itself: all three runs spoke at 2.5 to 2.7 words a second. It came from longer answers in Run B (157 s of audio against 143 and 144). On spoilers, three runs do not separate the voices: Puck named the victory before the final, but Fenrir also hinted at the winner in Run C. The hints come from the model, run to run, not from the voice. So I keep Fenrir because it was cheaper twice, and I would fix the hints in the persona (no "unstoppable" or "insurmountable" before the final), not by switching voices.
+Fenrir was cheaper in both of its runs ($0.183 and $0.190 a game, against $0.207 for Puck, 8% to 12% less). All three runs spoke at the same pace, 2.5 to 2.7 words a second, but Fenrir's runs gave shorter answers (143 and 144 s of audio against 157 s), so they cost less. With three runs I cannot pin that on the voice; it could be chance. Spoilers do not separate the voices either: Puck named the victory before the final, and Fenrir also hinted at the winner in Run C. So I keep Fenrir as the cheaper default, and I would fix the spoiler hints in the persona (no "unstoppable" or "insurmountable" before the final), not by switching voices.
 
 ## 3. My price
 
@@ -57,15 +57,15 @@ How I worked out the cost of one unit:
 One pack is 10 games, and one game costs $0.1827 in Langfuse (Run A, Fenrir), so 10 x $0.1827 = $1.83. With Puck's cost ($0.2067 a game) the pack would cost $2.07, and the margin would drop to 59%. A viewer who watches a full hour (about 24.7 games) uses about 2.5 packs: about $12.30 in sales against $4.51 in cost, the same 63%.
 
 Why a customer would pay this price:
-Players want to rewatch their own games with a hype caster calling the big moments. About 50 cents a game is less than a snack, and a pack is one checkout, not ten small card charges.
+Bot authors and classmates want to rewatch the tournament's games with a hype caster calling the big moments. About 50 cents a game is less than a snack, and a pack is one checkout, not ten small card charges.
 
 ## 4. How the viewer sees the price
 
-Presentation: every replay is free, with text play-by-play. The live voice is an add-on, bought in packs, and the first live-called game is free to try. That free game costs us $0.18 per new viewer; I count it as a marketing cost, not in the gross margin.
+Pricing model: freemium, with free replays and the live voice sold per game in packs of 10. The board replay is free, because it makes no model call. The live voice commentator, with its captions, is the paid add-on, and the first live-called game is free to try. That free game costs us $0.18 per new viewer; I count it as a marketing cost, not in the gross margin.
 
 On the pricing page:
 
-> Watch every replay free, with text play-by-play. Add Blaze, our live voice commentator, for $4.99 per 10 games (about 50 cents a game), and your first live-called game is on us.
+> Watch every replay free. Add Blaze, our live voice commentator with captions, for $4.99 per 10 games (about 50 cents a game), and your first live-called game is on us.
 
 ## 5. One residual risk
 
