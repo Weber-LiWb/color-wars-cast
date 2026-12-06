@@ -167,11 +167,19 @@ function story(update: LiveUpdate, state: LiveState): string {
 
   if (state.stalled) {
     const { side, turns } = state.stalled;
-    const [stuck, busy] = [state[side], state[other(side)]];
-    stories.push([
-      `No new ground for ${stuck} in ${turns} turns, while ${busy} keeps painting.`,
-      `Stuck: ${stuck} has not grown in ${turns} turns, and ${busy} smells it.`,
-    ]);
+    const [stuck, rival] = [state[side], state[other(side)]];
+    // Only say the rival is painting when it actually grew lately.
+    stories.push(
+      state.momentum[other(side)] > 0
+        ? [
+            `No new ground for ${stuck} in ${turns} turns, while ${rival} keeps painting.`,
+            `Stuck: ${stuck} has not grown in ${turns} turns, and ${rival} smells it.`,
+          ]
+        : [
+            `No new ground for ${stuck} in ${turns} turns, and ${rival} has gone quiet too.`,
+            `Stuck: ${stuck} has not grown in ${turns} turns, and ${rival} is not moving either.`,
+          ],
+    );
   }
   const { momentum } = state;
   if (momentum.red !== momentum.blue) {
@@ -182,7 +190,7 @@ function story(update: LiveUpdate, state: LiveState): string {
       `Momentum belongs to ${us}, ${mine} new squares lately to ${theirs} for ${them}.`,
       `Lately ${us} is the busier painter, ${mine} squares to ${theirs} for ${them}.`,
     ]);
-  } else if (momentum.red === 0) {
+  } else if (momentum.red === 0 && !state.stalled) {
     stories.push([
       `Frozen board: neither ${red} nor ${blue} has added a square lately.`,
       `Nothing moving right now, ${red} and ${blue} both stuck where they are.`,
@@ -314,7 +322,7 @@ function postgame(update: LiveUpdate, state: LiveState): Part[] {
   if (state.biggestSwing) {
     const { side, amount, turn } = state.biggestSwing;
     facts.push(
-      `The turning point was ${state[side]}'s ${amount}-square swing at turn ${turn}.`,
+      `The biggest swing was ${state[side]}'s ${amount} squares at turn ${turn}.`,
     );
   }
   if (state.leadChanges > 0)
